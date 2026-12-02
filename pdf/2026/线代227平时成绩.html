@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线代227平时成绩 · 学号查询</title>
+<style>
+/* ==========================================================================
+   BookCalculus Web Render Spec  v1.0
+   --------------------------------------------------------------------------
+   来源：C:/Users/wls/Desktop/BookCalculus-main/calculus.tex
+        （documentclass book + amsmath/amssymb/amsthm/mathtools + tcolorbox）
+
+   用途：后续所有「反馈网页 / 精读笔记 / 文献清单 / 解读文档」统一采用本规范
+        渲染数学内容与数学环境。内容语言不限（中英文均可），样式保持一致。
+
+   用法：在 HTML 中用 link 标签引用 latex-render.css，
+        或把本文件整段内联进 style 标签（便于生成单文件自包含网页）；
+        并配合页内 MathJax 配置（见 BookCalculus网页版.html 附录 C）。
+
+   规范要点
+   --------------------------------------------------------------------------
+   1. 配色 token：对应 tex 中 \definecolor 的 12 个颜色，见 :root
+   2. 章节色：--chap / --chap-light，按章用 inline style 覆盖，例如
+        在 section 标签上写 style="--chap:var(--cap2);--chap-light:var(--l-orange)"
+   3. 数学公式：MathJax tex-svg；行内 $...$ 与 \(...\)，行间 \[...\] 与 $$...$$。
+      amsmath/amssymb/mathtools 的 \dfrac \tfrac \text \begin{cases} \implies
+      \Longleftrightarrow \sqrt[3]{} \displaystyle \, \! \quad 等均由 MathJax
+      默认 ams 包直接支持，无需改写。
+   4. 盒子组件：一一对应 tex 的 tcolorbox 环境与实用命令：
+        definition theorem example caution didyouknow lesson exercise answerkey
+        formula result procon step topic secbar
+   5. 强调行间公式一律用 \[...\]，高亮公式用 .bc-formula，
+      高亮数值结论用 .bc-result；行内一律 $...$。
+   6. MathJax 自定义宏（tex.macros）名必须全是字母，不能含数字：含数字的
+      宏名（如 F2）在宏注册未生效时会被拆成控制序列加普通字符，报
+      Undefined control sequence，且下标不会生效（显示成 F2 而非粗体 F 下标 2）。
+      数域/系数域一律直接写标准命令 \mathbb{F}_2、\mathbb{R}、\mathbb{Z} 等，
+      或用纯字母别名（如 \Ftwo 展开为 \mathbb{F}_2），不要依赖含数字的宏名。
+   ========================================================================== */
+
+:root{
+  /* 章节主色 */
+  --cap1:#1E9ED7;   /* Cap1Blue   Ch.1 Limits */
+  --cap2:#F07E26;   /* Cap2Orange Ch.2 Derivatives */
+  --cap3:#5BB85D;   /* Cap3Green  Ch.3 Applications */
+  --cap4:#7C5CBF;   /* Cap4Purple Ch.4 Integrals */
+  /* 强调色 */
+  --acc-yellow:#FFD93D;  /* AccentYellow */
+  --acc-red:#E84855;     /* AccentRed */
+  /* 浅底色 */
+  --l-blue:#DAEEF8;      /* LightBlue */
+  --l-orange:#FDEBD0;    /* LightOrange */
+  --l-green:#D5F5D5;    /* LightGreen */
+  --l-purple:#EAE4F7;    /* LightPurple */
+  --l-yellow:#FFFBCC;    /* LightYellow */
+  /* 中性色 */
+  --dark:#1A1A2E;        /* DarkText */
+  --mid:#6C757D;         /* MidGray */
+  --box-gray:#F4F6F8;   /* BoxGray */
+  --rule:#DEE2E6;        /* RuleGray */
+  /* 当前章节色（按章 inline 覆盖） */
+  --chap:var(--cap1);
+  --chap-light:var(--l-blue);
+  --sans:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB",
+          "Microsoft YaHei",sans-serif;
+  --mono:Consolas,"SFMono-Regular","Courier New",monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--dark);font-family:var(--sans);
+     font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 28px 90px}
+a{color:var(--cap1);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong,b{font-weight:700}
+em{font-style:italic}
+h1,h2,h3,h4,h5{line-height:1.3}
+hr{border:0;border-top:1px solid var(--rule);margin:28px 0}
+
+/* ---- MathJax ---- */
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{margin:.75em 0!important}
+
+/* ---- 封面 ---- */
+.bc-cover{background:var(--cap1);color:#fff;padding:66px 0 46px;
+         position:relative;overflow:hidden}
+.bc-cover-inner{max-width:980px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+.bc-cover .bar{position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--cap2)}
+.bc-cover .bar2{position:absolute;left:10px;top:0;bottom:0;width:6px;background:var(--acc-yellow)}
+.bc-cover h1{font-size:74px;letter-spacing:.02em;margin:0;font-weight:800;line-height:1}
+.bc-cover .sub{color:var(--acc-yellow);font-size:21px;margin:16px 0 0;font-weight:400}
+.bc-cover .rule{height:2px;background:#fff;width:340px;opacity:.85;margin:24px 0 28px}
+.bc-cover ul{list-style:none;padding:0;margin:0}
+.bc-cover li{display:flex;align-items:center;gap:13px;font-size:17px;margin:9px 0}
+.bc-cover li .n{width:27px;height:27px;border-radius:50%;flex:0 0 27px;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:700;font-size:13px}
+.bc-cover .deco{position:absolute;right:10px;bottom:6px;width:330px;opacity:.85;
+  pointer-events:none;z-index:0}
+.bc-cover .foot{margin-top:36px;font-size:12.5px;opacity:.75}
+
+/* ---- 目录 ---- */
+.bc-toc{max-width:980px;margin:36px auto 8px;padding:0 28px}
+.bc-toc h2{font-size:21px;color:var(--dark);border-bottom:2px solid var(--rule);
+          padding-bottom:9px;margin:0 0 12px}
+.bc-toc ol{list-style:none;padding:0;margin:0}
+.bc-toc li{padding:8px 2px;border-bottom:1px dotted var(--rule);
+           display:flex;gap:12px;align-items:center;font-size:14.5px}
+.bc-toc .dot{width:22px;height:22px;border-radius:50%;flex:0 0 22px;color:#fff;
+  font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.bc-toc .pg{margin-left:auto;color:var(--mid);font-size:12px}
+
+/* ---- 章节 ---- */
+.bc-chapter{margin-top:66px}
+.bc-chapter-head{position:relative;padding-left:100px;margin:0 0 8px;min-height:88px}
+.bc-chapter-num{position:absolute;left:0;top:2px;width:78px;height:78px;border-radius:50%;
+  background:var(--chap);color:#fff;font-size:40px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 9px rgba(255,255,255,.14)}
+.bc-chapter-head h2{color:var(--chap);font-size:31px;font-weight:800;margin:8px 0 0}
+.bc-chapter-head .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mid);font-weight:700;margin:0}
+.bc-chapter-band{height:40px;background:var(--chap);opacity:.12;border-radius:4px;
+                margin:6px 0 26px}
+
+/* ---- 节 / 小节 ---- */
+.bc-section{border-bottom:1.5px solid var(--chap);padding-bottom:7px;margin:36px 0 18px;
+            font-size:20px;font-weight:700;color:var(--chap)}
+.bc-section .bc-sec-no{display:inline-block;width:52px;font-weight:700}
+.bc-section.bc-no-num .bc-sec-no{display:none}
+.bc-subsection{font-weight:700;color:var(--dark);font-size:15px;margin:18px 0 6px}
+
+/* ---- 装饰分隔条 / 主题图标 / 编号步骤 ---- */
+.bc-secbar{height:8px;background:var(--chap);border-radius:2px;position:relative;margin:28px 0}
+.bc-secbar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:62px;
+                   background:var(--acc-yellow);border-radius:2px 0 0 2px}
+.bc-topic{display:inline-flex;align-items:center;gap:9px;font-weight:700}
+.bc-topic-n{display:inline-flex;width:21px;height:21px;border-radius:4px;flex:0 0 21px;
+  background:var(--chap);color:#fff;font-size:11px;font-weight:700;
+  align-items:center;justify-content:center}
+.bc-topics{list-style:none;padding:0;margin:10px 0}
+.bc-topics li{margin:7px 0}
+.bc-step{display:flex;align-items:flex-start;gap:11px;margin:11px 0}
+.bc-step-n{flex:0 0 23px;height:23px;border-radius:50%;background:var(--chap);color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  margin-top:3px}
+.bc-step-body{flex:1}
+
+/* ---- 两栏 / 任务列表 ---- */
+.bc-cols2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin:14px 0}
+.bc-cols2>*{min-width:0}
+@media(max-width:760px){.bc-cols2{grid-template-columns:1fr}}
+.bc-tasks{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:8px 0}
+@media(max-width:760px){.bc-tasks{grid-template-columns:1fr}}
+.bc-task{padding:2px 0}
+.bc-key-cols{column-count:3;column-gap:18px}
+@media(max-width:760px){.bc-key-cols{column-count:2}}
+
+/* ---- 盒子基类（对应 tcolorbox attach boxed title to top left） ---- */
+.bc-box{position:relative;border:1.4px solid var(--chap);border-radius:8px;
+        background:var(--chap-light);padding:16px 16px 14px;margin:24px 0 16px}
+.bc-box-title{position:absolute;left:10px;top:0;transform:translateY(-52%);
+  background:var(--chap);color:#fff;font-size:12.5px;font-weight:700;
+  padding:4px 12px;border-radius:5px;letter-spacing:.015em;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;line-height:1.4}
+.bc-box-title .ic{font-size:12px}
+.bc-box.flush{padding-top:14px}
+.bc-box.flush .bc-box-title{display:none}
+
+/* 各环境配色（严格对应 tcolorbox 的 colback / colframe / colbacktitle） */
+.bc-definition{background:var(--chap-light);border-color:var(--chap)}
+.bc-definition .bc-box-title{background:var(--chap);color:#fff}
+
+.bc-theorem{background:var(--l-yellow);border-color:var(--acc-yellow)}
+.bc-theorem .bc-box-title{background:var(--acc-yellow);color:var(--dark)}
+
+.bc-example{background:var(--box-gray);border-color:var(--rule)}
+.bc-example .bc-box-title{background:var(--mid);color:#fff}
+
+.bc-caution{background:var(--l-orange);border-color:var(--cap2)}
+.bc-caution .bc-box-title{background:var(--cap2);color:#fff}
+
+.bc-didyouknow{background:var(--l-green);border-color:var(--cap3);border-radius:12px}
+.bc-didyouknow .bc-box-title{background:var(--cap3);color:#fff;border-radius:7px}
+
+.bc-lesson{background:#fff;border-color:var(--chap);border-radius:10px}
+.bc-lesson .bc-box-title{background:var(--chap);color:#fff;border-radius:6px}
+
+.bc-exercise{background:#fff;border-color:var(--chap)}
+.bc-exercise-no{font-weight:700;color:var(--chap);margin-bottom:4px;font-size:14.5px}
+.bc-exercise-no em{font-style:italic;color:var(--mid);font-weight:400}
+
+.bc-answerkey{background:var(--chap-light);border-color:var(--chap)}
+.bc-answerkey .bc-box-title{background:var(--chap);color:#fff}
+.bc-answerkey .bc-key-cols{font-size:13px}
+.bc-answerkey .bc-key-cols p{margin:2px 0;break-inside:avoid}
+
+/* ---- 高亮公式框 \formula / 高亮结果 \result ---- */
+.bc-formula{background:var(--l-orange);border:1.6px solid var(--cap2);border-radius:8px;
+  padding:12px 16px;margin:14px 0;text-align:center}
+.bc-formula-label{display:block;font-size:12.5px;font-weight:700;color:var(--cap2);
+  margin-bottom:6px}
+.bc-formula mjx-container{margin:0!important}
+.bc-result{display:block;width:fit-content;max-width:66%;margin:14px auto;
+  background:var(--chap-light);border:1.8px solid var(--chap);border-radius:10px;
+  padding:9px 24px;text-align:center;color:var(--chap);font-weight:700;font-size:19px}
+.bc-result mjx-container{margin:0!important}
+
+/* ---- Pro / Con 对比 ---- */
+.bc-procon{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);
+  border-radius:8px;overflow:hidden;margin:18px 0;background:#fff}
+.bc-procon>div{padding:14px 18px}
+.bc-procon>div:first-child{border-right:1px solid var(--rule)}
+.bc-procon h5{margin:0 0 8px;font-size:14px;font-weight:700}
+.bc-procon .pro{color:var(--cap3)}
+.bc-procon .con{color:var(--acc-red)}
+.bc-procon p{margin:2px 0;font-size:13.5px}
+@media(max-width:760px){.bc-procon{grid-template-columns:1fr}
+  .bc-procon>div:first-child{border-right:0;border-bottom:1px solid var(--rule)}}
+
+/* ---- 表格（对应 colortbl / booktabs 风格） ---- */
+.bc-table-wrap{overflow-x:auto;margin:14px 0;text-align:center}
+table.bc-table{border-collapse:collapse;margin:0 auto;font-size:14px}
+table.bc-table th{background:var(--chap);color:#fff;font-weight:700;
+  padding:7px 15px;border:1px solid rgba(255,255,255,.25)}
+table.bc-table td{padding:6px 15px;border:1px solid var(--rule);background:#fff}
+table.bc-table td.hl{background:var(--chap-light);font-weight:600}
+table.bc-table tr:nth-child(even) td:not(.hl){background:var(--box-gray)}
+table.bc-table.bc-no-stripe tr td:not(.hl){background:#fff}
+
+/* ---- 图形 ---- */
+.bc-figure{margin:18px 0;text-align:center}
+.bc-svg{width:100%;height:auto;max-width:600px}
+.bc-figure figcaption{font-size:12.5px;color:var(--mid);font-style:italic;margin-top:6px}
+
+/* ---- 参考文献 / 名言 / 二维码 ---- */
+.bc-refs{background:var(--box-gray);border:1px solid var(--rule);border-radius:8px;
+  padding:14px 20px;margin:18px 0}
+.bc-refs ol{margin:0;padding-left:22px;font-size:14px}
+.bc-refs li{margin:5px 0}
+.bc-quote{background:var(--cap1);color:#fff;border-radius:14px;padding:22px 26px;
+  text-align:center;max-width:560px;margin:28px auto;font-size:19px;font-weight:700}
+.bc-quote small{display:block;margin-top:10px;font-size:12.5px;font-weight:400;opacity:.85}
+.bc-qr-row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.bc-qr{display:flex;flex-direction:column;align-items:center;border:1px solid var(--chap);
+  border-radius:8px;padding:11px;width:158px;background:#fff}
+.bc-qr svg{width:112px;height:112px}
+.bc-qr small{color:var(--mid);font-size:10.5px;margin-top:8px;text-align:center;line-height:1.4}
+
+/* ---- 规范附录（反馈网页自身也可用） ---- */
+.bc-spec{margin-top:74px;border-top:3px solid var(--cap1);padding-top:26px}
+.bc-spec h2{color:var(--cap1);font-size:24px;margin:0 0 6px}
+.bc-spec h3{font-size:16px;color:var(--dark);margin:26px 0 10px;
+  border-left:4px solid var(--cap1);padding-left:10px}
+.bc-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+@media(max-width:760px){.bc-swatches{grid-template-columns:repeat(2,1fr)}}
+.bc-swatch{border:1px solid var(--rule);border-radius:6px;padding:9px 11px;
+  font-size:11.5px;color:#fff;font-weight:700;line-height:1.5}
+.bc-code{background:var(--box-gray);border:1px solid var(--rule);border-radius:8px;
+  padding:14px 16px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;
+  overflow-x:auto;color:#243b45;line-height:1.6;margin:10px 0}
+.bc-tag{display:inline-block;background:var(--l-blue);color:#166a92;border:1px solid #b9dcee;
+  border-radius:5px;padding:2px 8px;font-size:12px;font-family:var(--mono);margin:2px 3px}
+.bc-pill{display:inline-block;background:var(--cap1);color:#fff;border-radius:20px;
+  padding:3px 12px;font-size:12px;font-weight:700;margin:2px}
+
+footer.bc-foot{border-top:1px solid var(--rule);margin-top:50px;padding-top:16px;
+  color:var(--mid);font-size:12.5px;text-align:center}
+
+/* ---- 查询页补充样式（沿用 BookCalculus 规范 token） ---- */
+.q-wrap{max-width:760px;margin:0 auto;padding:36px 24px 70px}
+.q-head h1{font-size:33px;font-weight:800;margin:0 0 6px;color:var(--dark);letter-spacing:.01em}
+.q-head .sub{color:var(--mid);font-size:14px;margin:0}
+.q-body{margin-top:12px}
+.q-label{display:block;font-weight:700;margin-bottom:9px;font-size:14.5px}
+.q-row{display:flex;gap:10px;flex-wrap:wrap}
+.q-input{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:16px;
+  padding:11px 14px;border:1.6px solid var(--rule);border-radius:8px;background:#fff;
+  color:var(--dark);outline:none;transition:border-color .15s,box-shadow .15s}
+.q-input:focus{border-color:var(--chap);box-shadow:0 0 0 3px var(--chap-light)}
+.q-btn{flex:0 0 auto;padding:11px 28px;border:0;border-radius:8px;cursor:pointer;
+  background:var(--chap);color:#fff;font-size:15px;font-weight:700;font-family:var(--sans);
+  transition:filter .15s}
+.q-btn:hover{filter:brightness(1.08)}
+.q-btn:active{filter:brightness(.94)}
+.q-hint{font-size:12.5px;color:var(--mid);margin:10px 0 0}
+.q-out{margin-top:20px}
+.q-out.q-hidden{display:none}
+.q-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px;
+  font-size:17px;line-height:2.1;margin:2px 0}
+.q-line .k{font-weight:600}
+.q-num{font-family:var(--mono);font-size:28px;font-weight:800;color:var(--chap);
+  margin:0 3px;font-variant-numeric:tabular-nums}
+.q-num.neg{color:var(--acc-red)}
+.q-semi{color:var(--mid)}
+.q-who{font-size:12.5px;color:var(--mid);margin-top:12px;font-family:var(--mono)}
+.q-msg{font-size:14.5px;margin:0}
+.q-eg{font-family:var(--mono);background:var(--box-gray);border:1px solid var(--rule);
+  border-radius:4px;padding:1px 6px;font-size:12.5px}
+@media(max-width:560px){.q-head h1{font-size:26px}.q-line{font-size:15px}.q-num{font-size:23px}}
+</style>
+<script>
+/* BookCalculus 统一数学渲染配置：对齐 calculus.tex 的 amsmath / amssymb / mathtools。 */
+window.MathJax = {
+  tex: {
+    inlineMath:  [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\\[','\\]']],
+    processEscapes: true,
+    macros: { R:'\\mathbb{R}', N:'\\mathbb{N}', Z:'\\mathbb{Z}', Q:'\\mathbb{Q}',
+              C:'\\mathbb{C}', eps:'\\varepsilon' }
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','annotation','annotation-xml'] },
+  svg: { fontCache: 'global' },
+  startup: { typeset: true }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<div class="q-wrap">
+
+  <div class="q-head">
+    <div class="bc-secbar"></div>
+    <h1>线代227平时成绩</h1>
+  </div>
+
+  <div class="bc-box bc-lesson" style="--chap:var(--cap1);--chap-light:var(--l-blue)">
+    <div class="bc-box-title"><span class="ic">⌕</span>学号查询</div>
+    <div class="q-body">
+      <label class="q-label" for="sid">请输入学号</label>
+      <div class="q-row">
+        <input id="sid" class="q-input" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="例如 202511240301" aria-label="学号">
+        <button id="go" class="q-btn" type="button">确认</button>
+      </div>
+      <p class="q-hint">支持回车提交；输入中的空格与全角数字会自动规范化。</p>
+      <div id="out" class="q-out q-hidden"></div>
+    </div>
+  </div>
+
+  <footer class="bc-foot">生成于 2026-12-03 02:05</footer>
+</div>
+
+<script>
+const SCORE = {"202511240301":{"b":21.742,"c":20},"202511240302":{"b":21.596,"c":20},"202511240303":{"b":20.17,"c":20},"202511240304":{"b":21.81,"c":20},"202511240305":{"b":20.721,"c":20},"202511240306":{"b":20.575,"c":20},"202511240307":{"b":22.334,"c":20},"202511240308":{"b":22.785,"c":20},"202511240309":{"b":19.953,"c":19.953},"202511240310":{"b":21.509,"c":20},"202511240311":{"b":16.233,"c":16.233},"202511240312":{"b":17.733,"c":17.733},"202511240313":{"b":18.527,"c":18.527},"202511240314":{"b":22.816,"c":20},"202511240315":{"b":20.708,"c":20},"202511240316":{"b":20.254,"c":20},"202511240317":{"b":20.408,"c":20},"202511240318":{"b":20.138,"c":20},"202511240319":{"b":21.904,"c":20},"202511240320":{"b":20.209,"c":20},"202511240321":{"b":21.672,"c":20},"202511240322":{"b":20.751,"c":20},"202511240323":{"b":20.491,"c":20},"202511240324":{"b":21.579,"c":20},"202511240325":{"b":19.924,"c":19.924},"202511240326":{"b":20.543,"c":20},"202511240327":{"b":20.588,"c":20},"202511240328":{"b":20.58,"c":20},"202511240329":{"b":3.862,"c":3.862},"202511240330":{"b":20.47,"c":20},"202511240401":{"b":20.834,"c":20},"202511240402":{"b":19.03,"c":19.03},"202511240403":{"b":20.7,"c":20},"202511240404":{"b":20.459,"c":20},"202511240405":{"b":20.609,"c":20},"202511240406":{"b":20.612,"c":20},"202511240407":{"b":20.264,"c":20},"202511240408":{"b":20.524,"c":20},"202511240409":{"b":20.751,"c":20},"202511240410":{"b":14.334,"c":14.334},"202511240411":{"b":21.647,"c":20},"202511240412":{"b":20.644,"c":20},"202511240413":{"b":18.953,"c":18.953},"202511240414":{"b":20.349,"c":20},"202511240415":{"b":20.519,"c":20},"202511240416":{"b":16.554,"c":16.554},"202511240417":{"b":20.667,"c":20},"202511240418":{"b":20.151,"c":20},"202511240419":{"b":20.768,"c":20},"202511240420":{"b":21.686,"c":20},"202511240421":{"b":21.58,"c":20},"202511240422":{"b":16.765,"c":16.765},"202511240423":{"b":20.689,"c":20},"202511240424":{"b":21.874,"c":20},"202511240425":{"b":20.72,"c":20},"202511240426":{"b":19.66,"c":19.66},"202511240427":{"b":19.881,"c":19.881},"202511240428":{"b":20.581,"c":20},"202511240429":{"b":20.014,"c":20},"202511240430":{"b":16.666,"c":16.666},"202511240701":{"b":20.556,"c":20},"202511240702":{"b":22.767,"c":20},"202511240703":{"b":18.087,"c":18.087},"202511240704":{"b":20.443,"c":20},"202511240705":{"b":19.676,"c":19.676},"202511240706":{"b":20.06,"c":20},"202511240707":{"b":20.212,"c":20},"202511240708":{"b":20.107,"c":20},"202511240709":{"b":17.386,"c":17.386},"202511240710":{"b":19.597,"c":19.597},"202511240711":{"b":20.727,"c":20},"202511240712":{"b":19.807,"c":19.807},"202511240713":{"b":19.094,"c":19.094},"202511240714":{"b":20.629,"c":20},"202511240715":{"b":20.7,"c":20},"202511240716":{"b":20.532,"c":20},"202511240717":{"b":19.698,"c":19.698},"202511240718":{"b":18.549,"c":18.549},"202511240719":{"b":18.121,"c":18.121},"202511240720":{"b":20.059,"c":20},"202511240721":{"b":20.333,"c":20},"202511240722":{"b":20.5,"c":20},"202511240723":{"b":15.343,"c":15.343},"202511240724":{"b":16.166,"c":16.166},"202511240726":{"b":19.877,"c":19.877},"202511240727":{"b":20.591,"c":20},"202511240728":{"b":18.996,"c":18.996},"202511240729":{"b":20.892,"c":20},"202511240730":{"b":19.937,"c":19.937},"202511120601":{"b":13.776,"c":13.776},"202511120602":{"b":18.984,"c":18.984},"202511120603":{"b":14.582,"c":14.582},"202511120604":{"b":20.199,"c":20},"202511120605":{"b":21.393,"c":20},"202511120606":{"b":10.075,"c":10.075},"202511120607":{"b":21.872,"c":20},"202511120608":{"b":15.363,"c":15.363},"202511120609":{"b":14.382,"c":14.382},"202511120610":{"b":20.603,"c":20},"202511120611":{"b":2.798,"c":2.798},"202511120612":{"b":15.006,"c":15.006},"202511120613":{"b":20.399,"c":20},"202511120614":{"b":21.64,"c":20},"202511120615":{"b":21.378,"c":20},"202511120616":{"b":18.709,"c":18.709},"202511120617":{"b":21.149,"c":20},"202511120618":{"b":13.139,"c":13.139},"202511120619":{"b":19.454,"c":19.454},"202511120620":{"b":23.962,"c":20},"202511120621":{"b":20.882,"c":20},"202511120622":{"b":21.207,"c":20},"202511120623":{"b":20.57,"c":20},"202511120624":{"b":20.868,"c":20},"202511120625":{"b":21.599,"c":20},"202511120626":{"b":20.74,"c":20},"202511120627":{"b":21.47,"c":20},"202511120628":{"b":20.119,"c":20},"202511120629":{"b":20.841,"c":20},"202511120701":{"b":21.272,"c":20},"202511120702":{"b":14.655,"c":14.655},"202511120703":{"b":20.225,"c":20},"202511120704":{"b":21.816,"c":20},"202511120706":{"b":21.825,"c":20},"202511120707":{"b":19.089,"c":19.089},"202511120709":{"b":14.452,"c":14.452},"202511120710":{"b":19.697,"c":19.697},"202511120711":{"b":19.434,"c":19.434},"202511120712":{"b":19.394,"c":19.394},"202511120713":{"b":20.589,"c":20},"202511120714":{"b":17.32,"c":17.32},"202511120715":{"b":-19.975,"c":0},"202511120716":{"b":17.052,"c":17.052},"202511120717":{"b":20.735,"c":20},"202511120718":{"b":21.046,"c":20},"202511120719":{"b":20.274,"c":20},"202511120720":{"b":20.312,"c":20},"202511120721":{"b":20.079,"c":20},"202511120722":{"b":21.12,"c":20},"202511120723":{"b":22.863,"c":20},"202511120724":{"b":21.985,"c":20},"202511120725":{"b":20.044,"c":20},"202511120726":{"b":3.793,"c":3.793},"202511120727":{"b":19.8,"c":19.8},"202511120728":{"b":20.565,"c":20},"202511120729":{"b":21.317,"c":20},"202511120730":{"b":20.326,"c":20},"202211010310":{"b":10.286,"c":10.286},"202511120501":{"b":8.858,"c":8.858},"202511120502":{"b":17.004,"c":17.004},"202511120503":{"b":21.446,"c":20},"202511120504":{"b":21.334,"c":20},"202511120505":{"b":20.56,"c":20},"202511120506":{"b":20.656,"c":20},"202511120507":{"b":21.791,"c":20},"202511120508":{"b":20.688,"c":20},"202511120509":{"b":19.948,"c":19.948},"202511120510":{"b":19.61,"c":19.61},"202511120511":{"b":21.418,"c":20},"202511120512":{"b":20.097,"c":20},"202511120513":{"b":20.3,"c":20},"202511120514":{"b":19.998,"c":19.998},"202511120515":{"b":20.734,"c":20},"202511120517":{"b":15.16,"c":15.16},"202511120518":{"b":18.765,"c":18.765},"202511120519":{"b":21.516,"c":20},"202511120520":{"b":20.183,"c":20},"202511120521":{"b":20.714,"c":20},"202511120522":{"b":20.811,"c":20},"202511120523":{"b":20.419,"c":20},"202511120524":{"b":20.877,"c":20},"202511120525":{"b":21.507,"c":20},"202511120526":{"b":13.111,"c":13.111},"202511120527":{"b":20.182,"c":20},"202511120528":{"b":11.938,"c":11.938},"202511120529":{"b":14.149,"c":14.149},"202511120530":{"b":20.002,"c":20},"202211130910":{"b":0,"c":0},"202311010920":{"b":0,"c":0},"202311140729":{"b":8.844,"c":16},"202411120730":{"b":9.879,"c":16},"202411240403":{"b":0,"c":0}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, m =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm = s => s.replace(/[\s\u3000]/g,'')
+                   .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+const fmt = v => (v === null || v === undefined) ? '—' : String(v);
+function render(html){
+  const out = $('out');
+  out.innerHTML = html;
+  out.classList.remove('q-hidden');
+}
+function warn(text){
+  render('<div class="bc-box bc-caution flush" style="--chap:var(--cap2);--chap-light:var(--l-orange);margin:0">'
+       + '<p class="q-msg">' + text + '</p></div>');
+}
+function num(v){
+  const neg = (typeof v === 'number' && v < 0) ? ' neg' : '';
+  return '<span class="q-num' + neg + '">' + fmt(v) + '</span>';
+}
+function query(){
+  const raw = norm($('sid').value);
+  if(!raw){ warn('请先输入学号。'); return; }
+  const rec = SCORE[raw];
+  if(!rec){ warn('未找到学号「' + esc(raw) + '」，请核对后重试。'); return; }
+  render(
+    '<div class="bc-box bc-answerkey" style="--chap:var(--cap4);--chap-light:var(--l-purple);margin:0">'
+  + '<div class="bc-box-title"><span class="ic">✓</span>查询结果</div>'
+  + '<div class="q-body">'
+  + '<div class="q-line"><span class="k">最终平时成绩（满分20分）：</span>' + num(rec.c) + '<span class="q-semi">；</span></div>'
+  + '<div class="q-line"><span class="k">平时分（满分22分）：</span>' + num(rec.b) + '<span class="q-semi">；</span></div>'
+  + '<p class="q-who">学号 ' + esc(raw) + '</p>'
+  + '</div></div>'
+  );
+}
+$('go').addEventListener('click', query);
+$('sid').addEventListener('keydown', e => { if(e.key === 'Enter') query(); });
+</script>
+</body>
+</html>
